@@ -16,24 +16,10 @@ CONCEPT_DOI = "10.5281/zenodo.21020291"
 VERSION_DOI = "10.5281/zenodo.22683066"
 GITHUB_REPO = "PeterPonyu/muon-norm-cap-grokking"
 GITHUB_URL = f"https://github.com/{GITHUB_REPO}"
-BASE_PATH = "/muon-norm-cap-grokking"
-NAV_LABELS = ("Cap", "Dose", "Floor", "LMC", "Boundary", "Reproduce")
-APP_ROUTES = (
-    PORTAL_DIR / "app" / "page.tsx",
-    PORTAL_DIR / "app" / "dose" / "page.tsx",
-    PORTAL_DIR / "app" / "floor" / "page.tsx",
-    PORTAL_DIR / "app" / "lmc" / "page.tsx",
-    PORTAL_DIR / "app" / "boundary" / "page.tsx",
-    PORTAL_DIR / "app" / "reproduce" / "page.tsx",
-)
-EXPORT_ROUTES = (
-    "index.html",
-    "dose/index.html",
-    "floor/index.html",
-    "lmc/index.html",
-    "boundary/index.html",
-    "reproduce/index.html",
-)
+BASE_PATH = "/muon-norm-cap-grokking/"
+HOME = "https://peterponyu.github.io/muon-norm-cap-grokking/"
+# addresses of the earlier version; each forwards to its part of the front page
+MOVED = {"dose": "dose", "floor": "floor", "lmc": "lmc", "boundary": "sink", "reproduce": "again"}
 FORBIDDEN_UI = (
     "paper",
     "journal",
@@ -69,15 +55,6 @@ FILENAME_LEAKS = (
     "a_synth",
     "papers/a",
     "warehouse",
-)
-SCIENCE_TOKENS = (
-    "Cap",
-    "Dose",
-    "Floor",
-    "LMC",
-    "Boundary",
-    "dose response",
-    "hidden-norm",
 )
 LEAK_PATTERNS = (
     "3525",

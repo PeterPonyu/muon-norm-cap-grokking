@@ -79,3 +79,9 @@ def test_no_workflow_compiles_latex() -> None:
         assert "latexmk" not in text
         assert "pdflatex" not in text
         assert "lualatex" not in text
+
+
+def test_build_needs_no_framework() -> None:
+    text = (REPO_ROOT / "portal" / "build.sh").read_text(encoding="utf-8")
+    assert "jsonschema" in text and "FIGURE-INDEX" in text and "portal/site" in text
+    assert "npm" not in text and "latexmk" not in text

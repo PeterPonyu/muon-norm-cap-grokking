@@ -11,8 +11,9 @@ A causal norm cap preserves—and can accelerate—Muon grokking
 This repository holds the training runners, analysis scripts, per-run logs, and
 figure rebuild for a causal Frobenius-norm cap on Muon grokking. The test asks
 whether hidden-weight-norm growth is required for Muon's shortened grokking
-delay. A downward-only cap on hidden-matrix norms is the intervention. Site
-modules on the project page: Cap, Dose, Floor, LMC, Boundary, rebuild.
+delay. A downward-only cap on hidden-matrix norms is the intervention. The project
+page trains two weights in the browser, with and without the cap, and lists the
+questions of the study.
 
 Clone: https://github.com/PeterPonyu/muon-norm-cap-grokking
 
@@ -46,7 +47,7 @@ Layout:
 - `experiments/results/` — committed per-run logs
 - `experiments/runner_utils.py` — shared shard helpers
 - `papers/figs/` — R figure generators and public summaries
-- `portal/` — project-page source (Next.js static export)
+- `portal/` — project page: plain HTML, CSS and JavaScript in `portal/site/`, no framework
 - `tests/` — repository contract checks
 
 Code license: MIT (`LICENSE`).
@@ -86,7 +87,7 @@ Many runners accept `--seeds`, `--num-shards`, and `--shard-id`. Seed lists
 appear in result-log filenames. Resume-aware runners skip a cell when its
 log is already present.
 
-Project-page export (optional; Node.js required):
+Project page (optional; needs only Python with `jsonschema`), built into `_site/`:
 
 ```bash
 bash portal/build.sh
@@ -99,7 +100,6 @@ bash portal/build.sh
 - numpy
 - pytest, PyYAML, jsonschema (from `requirements-ci.txt`) for the contract tests
 - R plus the figure scripts under `papers/figs/` only if you rebuild figures
-- Node.js only if you rebuild the project page
 
 Linux is the tested shell environment. Host GPU model is not an experimental
 factor and is not recorded as a claimed result.

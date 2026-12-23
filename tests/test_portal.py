@@ -1,230 +1,138 @@
-"""Portal: Next.js export, instrument chrome, no paper leak (U-STUB, U3–U7, I1, P-A)."""
+"""The project page: addresses, links, words, numbers, privacy. Run portal/build.sh first."""
 
 from __future__ import annotations
 
 import json
 import re
-import subprocess
 
-from conftest import (
-    APP_ROUTES,
-    BASE_PATH,
-    CONCEPT_DOI,
-    EXPORT_ROUTES,
-    FILENAME_LEAKS,
-    FORBIDDEN_UI,
-    GITHUB_URL,
-    LEAK_PATTERNS,
-    NAV_LABELS,
-    PORTAL_DIR,
-    REPO_ROOT,
-    SCIENCE_TOKENS,
-)
+import pytest
 
-EMOJI = re.compile(r"[\U0001F300-\U0001FAFF]")
-STUB = re.compile(
-    r"CI stub|instrument stub|Two-probe contract stub|"
-    r"waits on a user-approved reference\.png|\bstub\b",
-    re.IGNORECASE,
-)
-LANDMARKS = (
-    'class="instrument"',
-    "status-strip",
-    "readout-grid",
-    "claim-ledger",
-)
-TOKENS = {
-    "--ground": "#12151A",
-    "--trace-amber": "#E8A838",
-    "--cap-cyan": "#3EC8D8",
-    "--font-sans": '"IBM Plex Sans"',
-    "--font-mono": '"IBM Plex Mono"',
+from conftest import BASE_PATH, CONCEPT_DOI, FILENAME_LEAKS, FORBIDDEN_UI, GITHUB_URL, HOME, LEAK_PATTERNS, MOVED, PORTAL_DIR, REPO_ROOT
+from pagecheck import Page, built_pages, dead_links, head_faults, other_hosts, reading_faults
+
+SITE = REPO_ROOT / "_site"
+SUMMARIES = REPO_ROOT / "papers" / "figs" / "summaries"
+# the parts of the study on the page and the summary that holds the four questions of each
+PARTS = {
+    "dose": "A_gap_normcap",
+    "timecourse": "A_normctl_timecourse",
+    "optimizers": "A_norm_discriminator",
+    "lmc": "A_lmc",
+    "floor": "A_floor",
+    "sink": "A_sink",
+    "plasticity": "A_plasticity",
+    "synthesis": "A_synth",
 }
-FORBIDDEN_SIBLING = (
-    "Source Serif 4",
-    "Source Sans 3",
-    "Literata",
-    "STIX Two Text",
-    "Fraunces",
-    "Atkinson Hyperlegible",
-    "JetBrains Mono",
-    "Newsreader",
-    'class="atlas"',
-    'class="notebook"',
-    "field-guide",
-    'class="console"',
-    "#F4F1EA",
+INTERNAL = re.compile(
+    r"\bHOLD\b|\bVERIFIED\b|\b(?:redacted|receipt|canonical|companion|flagship|curated|seamless|powerful|comprehensive|instrument)\b|"
+    r"public-safe|proof ceiling|evidence rail|state-of-the-art|\bstub\b",
+    re.I,
 )
-SOURCE_SUFFIXES = {".tsx", ".ts", ".css", ".js", ".json", ".mjs"}
+EMOJI = re.compile(r"[\U0001F300-\U0001FAFF]")
 
 
-def _portal_source_blob() -> str:
-    chunks: list[str] = []
-    skip = {"node_modules", ".next", "out"}
-    for path in sorted(PORTAL_DIR.rglob("*")):
-        if any(part in skip for part in path.parts):
-            continue
-        if path.is_file() and path.suffix.lower() in SOURCE_SUFFIXES | {".sh"}:
-            chunks.append(path.read_text(encoding="utf-8", errors="replace"))
-    return "\n".join(chunks)
+@pytest.fixture(scope="module")
+def pages() -> dict[str, Page]:
+    assert (SITE / "index.html").is_file(), "run portal/build.sh first"
+    return built_pages(SITE)
 
 
-def test_next_app_routes_exist() -> None:
-    missing = [str(p.relative_to(REPO_ROOT)) for p in APP_ROUTES if not p.is_file()]
-    assert missing == [], f"missing Next.js app routes: {missing}"
-    config = (PORTAL_DIR / "next.config.ts").read_text(encoding="utf-8")
-    assert "output: \"export\"" in config or "output: 'export'" in config
-    assert 'basePath: "/muon-norm-cap-grokking"' in config or "basePath: '/muon-norm-cap-grokking'" in config
-    assert "trailingSlash: true" in config
-    layout = (PORTAL_DIR / "app" / "layout.tsx").read_text(encoding="utf-8")
-    assert "next/font/google" not in layout, "C8: build must not fetch Google Fonts"
-    assert "next/font/local" in layout
-    fonts = PORTAL_DIR / "app" / "fonts"
-    for stem in ("ibm-plex-sans", "ibm-plex-mono"):
-        for weight in ("400", "500", "600"):
-            assert (fonts / f"{stem}-latin-{weight}-normal.woff2").is_file(), (
-                f"C8: missing self-hosted {stem} {weight} woff2"
-            )
-    assert (fonts / "OFL.txt").is_file(), "C8: OFL license must ship with the fonts"
+def test_all_addresses_exist(pages) -> None:
+    assert (SITE / ".nojekyll").is_file()
+    assert (SITE / "404.html").is_file()
+    for slug, part in MOVED.items():
+        page = pages[f"{slug}/index.html"]
+        assert page.refresh() == f"../#{part}"
+        assert any(a.get("href") == page.refresh() for t, a in page.tags if t == "a"), slug
 
 
-def test_module_nav_labels_in_source() -> None:
-    nav = (PORTAL_DIR / "components" / "ModuleNav.tsx").read_text(encoding="utf-8")
-    for label in NAV_LABELS:
-        assert label in nav
-    assert 'href: "/dose/"' in nav or 'href: "/dose"' in nav
+def test_links_and_anchors_lead_somewhere() -> None:
+    assert not dead_links(SITE, BASE_PATH)
 
 
-def test_anti_stub_and_no_emoji() -> None:
-    blob = _portal_source_blob()
-    assert not STUB.search(blob), "U-STUB"
-    assert not EMOJI.search(blob), "U3"
+def test_nothing_is_loaded_from_other_hosts() -> None:
+    assert not other_hosts(SITE)
 
 
-def test_no_leaked_findings_in_portal_source() -> None:
-    blob = _portal_source_blob()
-    hits = [pat for pat in LEAK_PATTERNS if pat.lower() in blob.lower()]
-    assert hits == [], f"portal source leaks findings: {hits}"
-    assert r"\includegraphics" not in blob
-    assert "graphicspath" not in blob.lower()
-    for stem in ("main.pdf", "manuscript.pdf", "Figure1.pdf", "A_landscape.pdf"):
-        assert stem not in blob
-
-
-def test_tokens_and_not_sibling_skins() -> None:
-    css = (PORTAL_DIR / "app" / "globals.css").read_text(encoding="utf-8")
-    for name, value in TOKENS.items():
-        assert value in css, f"missing token {name} {value}"
-    blob = _portal_source_blob()
-    for sig in FORBIDDEN_SIBLING:
-        assert sig not in blob
-    assert "grokking-clock" not in blob
-    assert "architecture-staircase" not in blob
-
-
-def test_no_journal_pdfs_in_portal_tree() -> None:
-    pdfs = [p for p in PORTAL_DIR.rglob("*.pdf") if "node_modules" not in p.parts]
-    assert pdfs == []
-
-
-def test_build_exports_next_out_and_site() -> None:
-    build = PORTAL_DIR / "build.sh"
-    assert build.is_file()
-    text = build.read_text(encoding="utf-8")
-    assert "latexmk" not in text.lower()
-    assert "npm run build" in text
-    assert "_site" in text
-    assert "FIGURE-INDEX" in text
-    assert "experiments/" not in text
-    subprocess.run(["bash", str(build)], cwd=REPO_ROOT, check=True)
-    out = PORTAL_DIR / "out"
-    site = REPO_ROOT / "_site"
-    assert (out / "index.html").is_file(), "Next.js export missing portal/out/index.html"
-    for rel in EXPORT_ROUTES:
-        assert (out / rel).is_file(), f"export missing {rel} (trailingSlash refresh)"
-        assert (site / rel).is_file(), f"_site missing {rel}"
-    html = (site / "index.html").read_text(encoding="utf-8")
-    for landmark in LANDMARKS:
-        assert landmark in html
-    for label in NAV_LABELS:
-        assert label in html
-    assert CONCEPT_DOI in html
-    assert "PeterPonyu/muon-norm-cap-grokking" in html
-    assert "MIT" in html
-    assert "CC BY" in html
-    assert BASE_PATH in html
-    assert (site / "data" / "figures.json").is_file()
-    data = json.loads((site / "data" / "figures.json").read_text(encoding="utf-8"))
+def test_index_data_is_published_without_captions() -> None:
+    data = json.loads((SITE / "data" / "figures.json").read_text(encoding="utf-8"))
+    assert data["paper_id"] == "A" and data["figures"]
     assert "caption" not in json.dumps(data)
-    assert not (site / "experiments").exists()
-    assert not list(site.rglob("main.pdf"))
+    for fig in data["figures"]:
+        for key in ("summary", "preview_svg"):
+            assert not fig[key] or (SITE / "data" / fig[key]).is_file(), fig["id"]
+    assert not (SITE / "experiments").exists()
+    assert not list(SITE.rglob("*.pdf")) and not list(PORTAL_DIR.rglob("*.pdf"))
 
 
-def _visible_html(html: str) -> str:
-    stripped = re.sub(r"<script\b[^>]*>.*?</script>", " ", html, flags=re.I | re.S)
-    stripped = re.sub(r"<style\b[^>]*>.*?</style>", " ", stripped, flags=re.I | re.S)
-    stripped = re.sub(r"<[^>]+>", " ", stripped)
-    return stripped
+def test_head_data() -> None:
+    assert not head_faults(SITE, "index.html", HOME)
 
 
-def _forbidden_hits(text: str) -> list[str]:
-    lower = text.lower()
-    return [word for word in FORBIDDEN_UI if word in lower]
+def test_front_page_reads_well(pages) -> None:
+    assert not reading_faults(pages["index.html"])
+    assert not reading_faults(pages["404.html"])
+    first = [a for t, a in pages["index.html"].tags if t == "a"][0]
+    assert first["href"] == "#main" and first["class"] == "skip"
 
 
-def test_portal_source_has_no_document_framing() -> None:
-    hits: list[str] = []
-    roots = (
-        PORTAL_DIR / "app",
-        PORTAL_DIR / "components",
-        PORTAL_DIR / "content",
-    )
-    for root in roots:
-        for path in sorted(root.rglob("*")):
-            if path.is_file() and path.suffix.lower() in {".tsx", ".ts", ".css", ".json"}:
-                found = _forbidden_hits(path.read_text(encoding="utf-8", errors="replace"))
-                if found:
-                    hits.append(f"{path.relative_to(PORTAL_DIR)}: {found}")
-    assert hits == [], f"instrument copy still frames a document: {hits}"
+def test_questions_are_those_of_the_summaries(pages) -> None:
+    raw = pages["index.html"].raw
+    for part, stem in PARTS.items():
+        section = raw[raw.index(f'<section id="{part}">') :]
+        section = section[: section.index("</section>")]
+        shown = re.findall(r"<dd>([^<]+)</dd>", section)
+        panels = json.loads((SUMMARIES / f"{stem}.json").read_text(encoding="utf-8"))["panels"]
+        assert shown == [p["question"] for p in panels], part
 
 
-def test_exported_html_has_no_document_framing() -> None:
-    site = REPO_ROOT / "_site"
-    if not (site / "index.html").is_file():
-        subprocess.run(["bash", str(PORTAL_DIR / "build.sh")], cwd=REPO_ROOT, check=True)
-    hits: list[str] = []
-    for rel in EXPORT_ROUTES:
-        visible = _visible_html((site / rel).read_text(encoding="utf-8"))
-        found = _forbidden_hits(visible)
-        if found:
-            hits.append(f"{rel}: {found}")
-    assert hits == [], f"exported visible copy still frames a document: {hits}"
+def test_no_new_number_about_the_study(pages) -> None:
+    raw = pages["index.html"].raw
+    study = raw[raw.index('id="study"') : raw.index('id="again"')].split(">", 1)[1]
+    study = re.sub(r"<svg.*?</svg>", " ", study, flags=re.S)
+    text = re.sub(r"<[^>]+>", " ", study)
+    assert re.findall(r"\d+(?:\.\d+)?", text) == ["8", "5", "5", "8"]  # seeds: dose, connectivity (also n=5), all together
 
 
-def test_exported_html_shows_science_not_filenames() -> None:
-    site = REPO_ROOT / "_site"
-    if not (site / "index.html").is_file():
-        subprocess.run(["bash", str(PORTAL_DIR / "build.sh")], cwd=REPO_ROOT, check=True)
-    home = _visible_html((site / "index.html").read_text(encoding="utf-8"))
-    missing = [tok for tok in SCIENCE_TOKENS if tok.lower() not in home.lower()]
-    assert missing == [], f"home is missing scientific structure: {missing}"
-    leaks: list[str] = []
-    for rel in EXPORT_ROUTES:
-        visible = _visible_html((site / rel).read_text(encoding="utf-8")).lower()
-        found = [tok for tok in FILENAME_LEAKS if tok in visible]
-        if found:
-            leaks.append(f"{rel}: {found}")
-    assert leaks == [], f"exported visible copy still prints paths: {leaks}"
+def test_drawings_say_what_they_are(pages) -> None:
+    text = pages["index.html"].text
+    assert "computed in your browser" in text and "Not data from the study" in text
+    assert "they are drawings, not data" in text
+    assert "Computed from the formula on this page" in text
 
 
-def test_exported_html_uses_basepath_not_user_site_assets() -> None:
-    site = REPO_ROOT / "_site"
-    if not (site / "index.html").is_file():
-        subprocess.run(["bash", str(PORTAL_DIR / "build.sh")], cwd=REPO_ROOT, check=True)
-    html = (site / "index.html").read_text(encoding="utf-8")
-    assert 'href="/assets' not in html
-    assert 'src="/assets' not in html
-    assert f'href="{BASE_PATH}/' in html or f'"{BASE_PATH}/_next/' in html
-    blob = html
-    for pat in LEAK_PATTERNS:
-        assert pat not in blob, f"exported HTML leaks {pat}"
+def test_no_findings_leak() -> None:
+    hits = []
+    for root in (SITE, PORTAL_DIR):
+        for path in root.rglob("*"):
+            if path.suffix.lower() not in {".html", ".js", ".css", ".json", ".svg", ".sh"} or "figs" in path.parts or path.name == "figures.json":
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            hits += [f"{path.name}: {pat}" for pat in LEAK_PATTERNS if pat.lower() in text.lower()]
+            if EMOJI.search(text):
+                hits.append(f"{path.name}: emoji")
+    assert not hits, hits
+
+
+def test_words(pages) -> None:
+    hits = []
+    for name, page in pages.items():
+        lower = page.text.lower()
+        hits += [f"{name}: {word}" for word in FORBIDDEN_UI if word in lower]
+        hits += [f"{name}: {m.group(0)}" for m in INTERNAL.finditer(page.text)]
+        prose = re.sub(r"<[^>]+>", " ", re.sub(r"<pre.*?</pre>", " ", page.raw, flags=re.S)).lower()
+        hits += [f"{name}: {tok}" for tok in FILENAME_LEAKS if tok in prose]
+    assert not hits, hits
+
+
+def test_doi_code_and_licence(pages) -> None:
+    raw = pages["index.html"].raw
+    assert f"https://doi.org/{CONCEPT_DOI}" in raw and GITHUB_URL in raw
+    assert "MIT" in raw and "CC BY 4.0" in raw
+    assert (PORTAL_DIR / "site" / "fonts" / "OFL.txt").is_file()
+
+
+def test_page_is_light() -> None:
+    files = [p for p in (PORTAL_DIR / "site").rglob("*") if p.is_file() and p.name != "og.png"]
+    assert sum(p.stat().st_size for p in files) < 350_000
+    assert sum(p.stat().st_size for p in files if p.suffix == ".js") < 30_000

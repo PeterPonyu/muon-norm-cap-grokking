@@ -1,0 +1,82 @@
+/* Muon norm cap: a photographic plate with the tracks of two weights. Black is the free track, copper the capped one, steel the cap. */
+@font-face{font-family:"Chivo";src:url("fonts/chivo-light.woff2") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Chivo";src:url("fonts/chivo-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Chivo";src:url("fonts/chivo-semibold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Letters";src:url("fonts/stix-two-letters.woff2") format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:"Letters";src:url("fonts/stix-two-signs.woff2") format("woff2");font-style:normal;font-display:swap}
+
+:root{color-scheme:light;
+  --page:#fafbfb; --plate:#e3e8ea; --ink:#101417; --soft:#48545c; --hair:#bcc6cb; --copper:#a9400a; --steel:#5d707b; --steel2:#93a5ae; --fade:rgb(16 20 23/.3); --fadec:rgb(169 64 10/.4); --s0:#d3dbde; --s1:#a9b7be; --s2:#7e9099}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+  --page:#15181b; --plate:#07090a; --ink:#f3f6f7; --soft:#b3bfc6; --hair:#3d484e; --copper:#ff9a55; --steel:#8fa4af; --steel2:#5c6e78; --fade:rgb(243 246 247/.32); --fadec:rgb(255 154 85/.42); --s0:#262d31; --s1:#46535b; --s2:#6f818b}}
+:root[data-theme=dark]{color-scheme:dark;
+  --page:#15181b; --plate:#07090a; --ink:#f3f6f7; --soft:#b3bfc6; --hair:#3d484e; --copper:#ff9a55; --steel:#8fa4af; --steel2:#5c6e78; --fade:rgb(243 246 247/.32); --fadec:rgb(255 154 85/.42); --s0:#262d31; --s1:#46535b; --s2:#6f818b}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font:400 18px/1.5 "Chivo","Helvetica Neue",Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+h1,h2,h3,p,figure,dl,dd{margin:0} p{text-wrap:pretty}
+h1{font-size:clamp(36px,3.5vw,50px);font-weight:300;line-height:1.08;letter-spacing:-.022em;text-wrap:balance}
+h2{font-size:clamp(30px,2.7vw,38px);font-weight:300;line-height:1.12;letter-spacing:-.018em}
+h3{font-size:21px;font-weight:600;line-height:1.25;letter-spacing:-.005em}
+i{font-family:"Letters","STIX Two Text","Times New Roman",serif;font-size:1.1em;line-height:0}
+a{color:inherit;text-decoration-color:var(--copper);text-decoration-thickness:2px;text-underline-offset:.2em} a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid var(--copper);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--page);padding:12px 18px;z-index:9} .skip:focus{left:12px;top:12px}
+.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.top,main,.foot{width:min(1328px,100% - 56px);margin-inline:auto}
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:0 28px;padding:12px 0 12px;font-size:17px}
+.name{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;text-decoration:none;min-height:44px;margin-right:auto}
+.name svg{width:32px;height:32px;fill:none;stroke-width:2} .name .g{stroke:var(--steel);stroke-width:2.6} .name .u{stroke:var(--ink)} .name .c{stroke:var(--copper);stroke-width:3}
+.top nav{display:flex;flex-wrap:wrap;gap:0 26px} .top nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none} .top nav a:hover{text-decoration:underline;text-decoration-color:var(--copper);text-decoration-thickness:2px}
+.mode{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center} .mode:focus-visible{outline:3px solid var(--copper)} .mode svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.8} .mode path{fill:var(--ink);stroke:none}
+
+/* the opening */
+.event{display:grid;grid-template-columns:minmax(0,1fr) 392px;grid-template-areas:"plate side" "norm pts" "note note";gap:18px 36px}
+.side{grid-area:side;display:flex;flex-direction:column} .side p{margin-top:14px} .plate{grid-area:plate;min-width:0} .norm{grid-area:norm;min-width:0} .pts{grid-area:pts;min-width:0}
+.event h2{font-size:17px;font-weight:600;letter-spacing:0;line-height:1.3}
+.note{grid-area:note;font-size:16px;line-height:1.45;color:var(--soft);max-width:110ch}
+.plate>div{background:var(--plate)} svg{display:block} .plate svg,.norm svg,.pts svg,#turns svg,#fan svg{width:100%;height:auto} .plate svg{user-select:none;-webkit-user-select:none}
+.set{display:grid;grid-template-columns:1fr auto;align-items:baseline;margin-top:14px;font-weight:600} .set input{grid-column:1/-1} .set output{font-weight:300;font-size:30px;line-height:1;font-feature-settings:"tnum"}
+.side .set:first-of-type{margin-top:auto;padding-top:16px} .set:first-of-type output{color:var(--steel)} 
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:40px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--hair)} input[type=range]::-moz-range-track{height:4px;background:var(--hair)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;border:0;background:var(--ink)} input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--ink)}
+input[type=range]:focus-visible{outline:0} input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--page),0 0 0 6px var(--copper)} input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--page),0 0 0 6px var(--copper)}
+#k::-webkit-slider-thumb{background:var(--steel)} #k::-moz-range-thumb{background:var(--steel)}
+button#run{font:600 17px/1 "Chivo",Arial,sans-serif;color:var(--ink);background:none;border:2px solid var(--ink);border-bottom:4px solid var(--copper);border-radius:0;min-height:44px;padding:0 18px;cursor:pointer} button#run:hover{background:var(--plate)}
+.side .run{margin-top:10px} .side .hint{font-size:16px;color:var(--soft);margin-top:10px;line-height:1.4}
+
+svg text{font-family:"Chivo",Arial,sans-serif;font-size:15px;fill:var(--ink)} svg .it{font-family:"Letters",serif;font-style:italic}
+.fid{stroke:var(--steel);stroke-width:1;opacity:.75} .axis{stroke:var(--ink);stroke-width:1.2;fill:none} .grid{stroke:var(--hair);stroke-width:1;fill:none}
+.free{stroke:var(--ink);fill:none;stroke-width:1.3} .capd{stroke:var(--copper);fill:none;stroke-width:1.6} .fd{stroke:var(--ink);stroke-width:5.4;stroke-linecap:round;fill:none} .cd{stroke:var(--copper);stroke-width:7;stroke-linecap:round;fill:none}
+.f0{stroke:var(--fade);stroke-width:1;fill:none} .f1{stroke:var(--fadec);stroke-width:1;fill:none}
+.start{stroke:var(--steel);stroke-width:1.3;stroke-dasharray:3 5;fill:none} .edge{stroke:var(--steel);stroke-width:1;fill:none} .body{stroke:var(--steel2);stroke-width:7;fill:none;opacity:.55}
+.arrow{stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round} .knob{cursor:grab;outline:none} .knob:active{cursor:grabbing} .knob .hit{fill:transparent;touch-action:none} .knob .r{fill:var(--plate);stroke:var(--steel);stroke-width:4} .knob .w{fill:var(--ink)} .knob:focus-visible .foc{stroke:var(--copper);stroke-width:3;fill:none} .foc{fill:none} .hand .foc{stroke:none!important}
+.tipf{fill:var(--ink)} .tipc{fill:var(--copper)} .lab{font-weight:600;font-size:16px;paint-order:stroke;stroke:var(--plate);stroke-width:5px;stroke-linejoin:round} .lab.p{stroke:var(--page)} .cop{fill:var(--copper)} .stl{fill:var(--steel)} .capl{stroke:var(--steel);stroke-width:4;opacity:.6} .now{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 4}
+.pa{fill:var(--ink)} .pb{fill:var(--page);stroke:var(--ink);stroke-width:2}
+.l{stroke:var(--ink);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round} .d{stroke-dasharray:4 5;stroke-width:1.6} .g{stroke:var(--steel);stroke-width:4;fill:none} .c{stroke:var(--copper);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round} .f{fill:var(--ink)} .cf,.c1{fill:var(--copper)} .c1{stroke:none} .s0{fill:var(--s0)} .s1{fill:var(--s1)} .s2{fill:var(--s2)}
+
+/* how it works */
+.how,.study,.again{padding-top:64px}
+.two{display:grid;grid-template-columns:minmax(300px,470px) minmax(0,1fr);gap:34px 56px;align-items:center;margin-top:18px} .text p{margin-top:10px}
+.formula{font-family:"Letters","STIX Two Text",serif;font-size:25px;display:flex;align-items:center;gap:.18em} .formula i{font-size:1em} .big{font-size:clamp(25px,2.8vw,37px);white-space:nowrap} .ruled{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 48px;align-items:center} .paren{font-size:1.25em} .frac{display:inline-grid;text-align:center;line-height:1.35;padding:0 .1em} .frac span:first-child{border-bottom:2px solid var(--ink);padding:0 .2em}
+sub,sup{line-height:0;font-size:.68em} figcaption{font-size:16px;color:var(--soft);line-height:1.45;margin-top:8px}
+/* the study */
+.lead{max-width:78ch;margin-top:14px} .n{white-space:nowrap;color:var(--copper);font-weight:600}
+.parts{margin-top:26px;border-top:2px solid var(--ink)}
+.parts section{display:grid;grid-template-columns:200px minmax(220px,330px) minmax(0,1fr);gap:16px 40px;padding:18px 0;border-bottom:1px solid var(--hair);align-items:center} .parts section>svg{width:200px;height:120px} .parts section>svg text{font-size:15px;text-anchor:middle}
+.parts p{margin-top:6px;line-height:1.42} .parts dl div{display:grid;grid-template-columns:166px minmax(0,1fr);gap:16px;padding:3px 0;line-height:1.42} .parts dt{font-weight:600} .parts section:target h3{color:var(--copper)}
+.again{display:grid;grid-template-columns:minmax(300px,580px) minmax(0,1fr);gap:20px 56px;align-items:start} .again p{margin-top:12px} .again pre{margin:8px 0 0;background:var(--plate);padding:20px 22px;overflow-x:auto;font:15.5px/1.7 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
+.facts{margin-top:14px} .facts div{display:flex;gap:16px;padding:4px 0} .facts dt{font-weight:600;min-width:72px} .facts dd{min-width:0;overflow-wrap:anywhere}
+.foot{margin-top:56px;border-top:2px solid var(--ink);padding:10px 0 34px;font-size:17px} .foot p{display:flex;flex-wrap:wrap;gap:0 28px} .foot a{display:inline-flex;align-items:center;min-height:44px}
+.lost{padding:20px 0 80px;max-width:780px} .lost p{margin-top:12px}
+
+@media (max-width:1100px){.event{grid-template-columns:minmax(0,1fr) 300px;gap:16px 26px} .parts section{grid-template-columns:160px minmax(0,1fr);align-items:start} .parts section>svg{width:160px;height:96px} .parts dl{grid-column:2} .two,.again{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media (max-width:860px){.top,main,.foot{width:calc(100% - 32px)}
+  .event{grid-template-columns:minmax(0,1fr);grid-template-areas:none} .event>*{grid-area:auto} .side{display:contents} .side h1{order:0} .side h1+p{order:1;margin-top:-4px} .plate{order:2;margin:0 -16px} .side .set{order:3;margin-top:0;padding-top:0!important} .side .run{order:4;margin-top:0} .side .hint{order:5;margin-top:-6px} .norm{order:6} .pts{order:7} .note{order:8}
+  .how,.study,.again{padding-top:46px}}
+@media (max-width:760px){.ruled{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){body{font-size:17px} .top{gap:0 16px;padding:8px 0;font-size:16.5px} .top nav{order:3;width:100%;justify-content:space-between;gap:0 8px} .mode{margin-right:-10px}
+  .parts section{grid-template-columns:minmax(0,1fr);gap:8px} .parts section>svg{width:200px;height:120px} .parts dl{grid-column:auto;margin-top:4px} .parts dl div{grid-template-columns:minmax(0,1fr);gap:0;padding:5px 0} .again pre{font-size:14px;padding:14px;margin-inline:-16px}}
