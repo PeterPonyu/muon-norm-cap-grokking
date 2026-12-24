@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muon norm cap: what if the weights can only grow so far?</title>
-<meta name="description" content="Muon trains with steps of a fixed size. This study caps the norm of the hidden weights. Try the cap on a small example that runs in your browser.">
+<title>Norm-capped Muon and grokking</title>
+<meta name="description" content="Grokking with the Muon optimizer under a cap on the norm of the hidden weights, with an interactive example of two weights.">
 <link rel="canonical" href="https://peterponyu.github.io/muon-norm-cap-grokking/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Muon norm cap">
-<meta property="og:title" content="Muon norm cap: what if the weights can only grow so far?">
-<meta property="og:description" content="Two weights trained in your browser, with and without a cap on their norm, and the questions of a study on Muon and grokking.">
+<meta property="og:title" content="Norm-capped Muon and grokking">
+<meta property="og:description" content="Grokking under a cap on the norm of the hidden weights, with an interactive example of two weights.">
 <meta property="og:url" content="https://peterponyu.github.io/muon-norm-cap-grokking/">
 <meta property="og:image" content="https://peterponyu.github.io/muon-norm-cap-grokking/og.png">
 <meta property="og:image:width" content="1200">
@@ -30,9 +30,9 @@
 <header class="top">
   <a class="name" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="g" cx="14" cy="17" r="10"/><path class="u" d="M8 21C14 20 20 15 30 3"/><path class="c" d="M8 21c5-1 9-3 13-7"/></svg>Muon norm cap</a>
   <nav aria-label="On this page">
-    <a href="#how">How it works</a>
-    <a href="#study">The study</a>
-    <a href="#again">Run it again</a>
+    <a href="#how">Method</a>
+    <a href="#study">Experiments</a>
+    <a href="#again">Reproduction</a>
     <a href="https://peterponyu.github.io/">Zeyu Fu</a>
   </nav>
   <button class="mode" type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg></button>
@@ -41,10 +41,10 @@
 <main id="main">
 <section class="event" id="cap" aria-labelledby="h1">
   <div class="side">
-    <h1 id="h1">What if the weights can only grow so far?</h1>
-    <p>The optimizer Muon moves a weight matrix by steps of a fixed size, so its norm can grow with every step. The study sets a cap: after each step the norm may be at most <i>k</i> times its starting value.</p>
+    <h1 id="h1"><span class="nb">Norm-capped</span> Muon and grokking</h1>
+    <p>The optimizer Muon updates a weight matrix in steps of a fixed size, so the norm of the matrix can grow with every step. The norm cap limits it after each step to <i>k</i> times the starting value.</p>
     <div class="set">
-      <label for="k">Cap, <i>k</i> times the start</label><output id="kOut" for="k">2.0</output>
+      <label for="k">Cap <i>k</i>, relative to the start</label><output id="kOut" for="k">2.0</output>
       <input id="k" type="range" min="1" max="4" step="0.1" value="2">
     </div>
     <div class="set">
@@ -52,98 +52,98 @@
       <input id="t" type="range" min="0" max="80" step="1" value="80">
     </div>
     <p class="run"><button type="button" id="run">Run the 80 steps</button></p>
-    <p class="hint">Pull the ring to move the cap. Pull the arrow to start from another direction.</p>
+    <p class="hint">Drag the ring to change the cap, or the arrow to change the starting direction.</p>
   </div>
   <figure class="plate">
     <div id="plate" role="group" aria-label="Two weights as a point in the plane. Without a cap its track leaves the ring; with the cap it stays on the ring."></div>
   </figure>
   <figure class="norm">
-    <h2>Length of the weights at each step</h2>
+    <h2>Norm of the weights by step</h2>
     <div id="norm" role="img" aria-label="Norm against step, with and without the cap."></div>
   </figure>
   <figure class="pts">
-    <h2>What the weights decide</h2>
+    <h2>Decision line</h2>
     <div id="pts" role="img" aria-label="Fourteen points of two groups and the line between them."></div>
     <figcaption>Filled and open points are the two groups. The line depends only on the direction of the weights, not on their length.</figcaption>
   </figure>
-  <noscript><p>The drawings on this page are computed by a script. Switch JavaScript on to see them.</p></noscript>
-  <p class="note">A textbook example, computed in your browser: one neuron with two weights learns to separate fourteen invented points. Not data from the study. Thin lines are 24 other starting directions; one cross to the next is one starting length.</p>
+  <noscript><p>The drawings need JavaScript.</p></noscript>
+  <p class="note">Textbook example, computed in the browser: one neuron with two weights learns to separate fourteen example points. Thin lines: 24 other starting directions. The distance between two crosses is the starting norm.</p>
 </section>
 
 <section class="how" id="how" aria-labelledby="h-how">
-  <h2 id="h-how">How it works</h2>
+  <h2 id="h-how">Method</h2>
   <div class="two">
     <div class="text">
-      <h3>Every step has the same size</h3>
-      <p>Muon keeps the directions of a gradient matrix and brings its stretching factors, the singular values, to one. The drawings show what the matrix does to a circle: the gradient stretches it, the finished step only turns it.</p>
-      <p>A few matrix products are enough to come close. The classic recipe is the Newton–Schulz iteration below; Muon uses a faster polynomial of the same kind.</p>
+      <h3>Steps of fixed size</h3>
+      <p>Muon keeps the directions of a gradient matrix and sets its singular values to one. The drawings show the action of the matrix on a circle: the gradient stretches it, the final step only rotates it.</p>
+      <p>A few matrix products give a close approximation. The classical method is the Newton–Schulz iteration below; Muon uses a faster polynomial of the same kind.</p>
       <p class="formula"><span><i>X</i> ← ½ (3<i>X</i> − <i>X X</i><sup><i>T</i></sup><i>X</i>)</span></p>
     </div>
     <figure><div id="turns" role="img" aria-label="Six drawings: an ellipse becomes a circle in five iterations."></div>
-      <figcaption>Iterations 0 to 5, with the two singular values. Computed from the formula on this page.</figcaption></figure>
+      <figcaption>Iterations 0 to 5, with the two singular values. Computed from the formula.</figcaption></figure>
     <div class="text">
-      <h3>The cap can only shrink</h3>
-      <p>After each step the norm of a hidden matrix is compared with <i>k</i> times its starting norm. Above it, the whole matrix is scaled down to the cap; its direction stays. Below it, nothing happens. The norm is the Frobenius norm: the root of the sum of all squared entries.</p>
+      <h3>Norm cap</h3>
+      <p>After each step, the norm of each hidden matrix is compared with <i>k</i> times its starting norm. Above this value, the matrix is scaled down to the cap with its direction unchanged; below it, the matrix stays as it is. The norm is the Frobenius norm, the square root of the sum of all squared entries.</p>
     </div>
     <div class="ruled">
       <p class="formula big" role="math" aria-label="W becomes W times the smaller of one and k times the norm of the starting W divided by the norm of W"><span><i>W</i> ← <i>W</i> · min</span><span class="paren">(1,</span><span class="frac"><span><i>k</i> ‖<i>W</i><sub>0</sub>‖</span><span>‖<i>W</i>‖</span></span><span class="paren">)</span></p>
       <figure><div id="fan" role="img" aria-label="Arrows of different lengths from one centre. Those that pass the ring are cut back to it, the shorter ones stay as they are."></div>
-        <figcaption>Copper arrows were too long and are scaled back to the cap. The others stay as they are. Drawing, not data.</figcaption></figure>
+        <figcaption>Schematic. Copper arrows exceed the cap and are scaled back to it; the others are unchanged.</figcaption></figure>
     </div>
   </div>
 </section>
 
 <section class="study" id="study" aria-labelledby="h-study">
-  <h2 id="h-study">What the study measures</h2>
-  <p class="lead">Grokking: a network first learns its training examples by heart and only much later solves examples it has never seen. The study asks what the growing norm has to do with this delay. Each part is one figure with four panels, and each panel answers one question. The small pictures here explain the terms; they are drawings, not data.</p>
+  <h2 id="h-study">Experiments</h2>
+  <p class="lead">In grokking, a network fits its training examples first and generalizes to new examples much later. The experiments examine the role of norm growth in this delay. The small pictures are schematics of the terms.</p>
   <div class="parts">
     <section id="dose">
       <svg viewBox="0 0 200 120" role="img" aria-label="Rings of four sizes around one starting circle."><circle class="l d" cx="100" cy="60" r="14"/><circle class="g" cx="100" cy="60" r="24"/><circle class="g" cx="100" cy="60" r="34"/><circle class="g" cx="100" cy="60" r="44"/><circle class="g" cx="100" cy="60" r="54"/><path class="l" d="M100 60 112 53"/><path class="c" d="M154 60h-26m8-7-8 7 8 7"/></svg>
-      <div><h3>Dose</h3><p>The same training under lower and lower caps, from many to few times the starting norm. <span class="n">8 seeds.</span></p></div>
-      <dl><div><dt>Dose response</dt><dd>What is the observed cap dose response?</dd></div><div><dt>Paired interval</dt><dd>What paired acceleration interval is supported?</dd></div><div><dt>Defloored control</dt><dd>Do defloored controls preserve the acceleration?</dd></div><div><dt>Across tasks</dt><dd>How does the effect vary across tasks?</dd></div></dl>
+      <div><h3>Dose</h3><p>The same training under caps of decreasing size. <span class="n">8 seeds.</span></p></div>
+      <dl><div><dt>Dose response</dt><dd>Response to the size of the cap</dd></div><div><dt>Paired interval</dt><dd>Interval of the paired acceleration</dd></div><div><dt>Defloored control</dt><dd>Acceleration in the defloored controls</dd></div><div><dt>Across tasks</dt><dd>Effect by task</dd></div></dl>
     </section>
     <section id="timecourse">
       <svg viewBox="0 0 200 120" role="img" aria-label="A curve rises until it meets a line and follows it."><path class="g" d="M14 42H188"/><path class="l d" d="M88 42C104 28 118 18 140 8"/><path class="c" d="M14 106C44 104 56 70 88 42H188"/><path class="l" d="M14 8v102h176"/></svg>
-      <div><h3>Time course</h3><p>The norm of the hidden weights, step by step, under the cap.</p></div>
-      <dl><div><dt>Hidden norm</dt><dd>How does hidden norm evolve under the cap?</dd></div><div><dt>Fraction grokked</dt><dd>How quickly does the seed population grok?</dd></div><div><dt>Timing by seed</dt><dd>How variable are paired grok steps across seeds?</dd></div><div><dt>Validation</dt><dd>Does validation accuracy separate from norm growth?</dd></div></dl>
+      <div><h3>Time course</h3><p>Norm of the hidden weights by training step, under the cap.</p></div>
+      <dl><div><dt>Hidden norm</dt><dd>Hidden norm under the cap</dd></div><div><dt>Fraction grokked</dt><dd>Share of seeds that have grokked, by step</dd></div><div><dt>Timing by seed</dt><dd>Paired grokking steps by seed</dd></div><div><dt>Validation</dt><dd>Validation accuracy and norm growth</dd></div></dl>
     </section>
     <section id="optimizers">
       <svg viewBox="0 0 200 120" role="img" aria-label="The same gradient gives an ellipse, a square and a circle."><ellipse class="l" cx="36" cy="50" rx="32" ry="11" transform="rotate(-28 36 50)"/><rect class="l" x="76" y="26" width="48" height="48" rx="3"/><circle class="c" cx="164" cy="50" r="25"/><text x="36" y="108">SGD</text><text x="100" y="108">AdamW</text><text x="164" y="108">Muon</text></svg>
-      <div><h3>Optimizer families</h3><p>Muon, AdamW and SGD with momentum: three ways to turn the same gradient into a step.</p></div>
-      <dl><div><dt>Norm growth</dt><dd>How does norm growth vary across the group ladder?</dd></div><div><dt>Per seed</dt><dd>What per-seed variation lies behind the medians?</dd></div><div><dt>Other families</dt><dd>Is grok success specific to one optimizer family?</dd></div><div><dt>Monotone or not</dt><dd>Is norm growth a monotone complexity law?</dd></div></dl>
+      <div><h3>Optimizer families</h3><p>Comparison of Muon, AdamW and SGD with momentum.</p></div>
+      <dl><div><dt>Norm growth</dt><dd>Norm growth across the group ladder</dd></div><div><dt>Per seed</dt><dd>Variation by seed around the medians</dd></div><div><dt>Other families</dt><dd>Grokking by optimizer family</dd></div><div><dt>Complexity</dt><dd>Norm growth and group complexity</dd></div></dl>
     </section>
     <section id="lmc">
       <svg viewBox="0 0 200 120" role="img" aria-label="Two valleys with a hill between them."><path class="l" d="M8 18C24 96 38 100 50 100S82 38 100 38 138 100 150 100 176 96 192 18"/><path class="l d" d="M50 100H150"/><path class="c" d="M100 97V42m-6 8 6-8 6 8"/><circle class="f" cx="50" cy="100" r="4.5"/><circle class="f" cx="150" cy="100" r="4.5"/></svg>
-      <div><h3>Linear mode connectivity</h3><p>Walk in a straight line from one trained network to another and watch the loss. A hill on the way is a barrier. <span class="n">5 seeds.</span></p></div>
-      <dl><div><dt>Barriers</dt><dd>What barriers connect independently trained solutions?</dd></div><div><dt>Optimizers</dt><dd>How do barriers differ by optimizer and seed?</dd></div><div><dt>Later spawn</dt><dd>Does the later-spawn extension preserve the finding?</dd></div><div><dt>Seed count</dt><dd>Does the n=5 robustness check change the distribution?</dd></div></dl>
+      <div><h3>Linear mode connectivity</h3><p>Loss along the straight line between two trained networks. A rise of the loss on this line is a barrier. <span class="n">5 seeds.</span></p></div>
+      <dl><div><dt>Barriers</dt><dd>Barriers between independently trained solutions</dd></div><div><dt>Optimizers</dt><dd>Barriers by optimizer and seed</dd></div><div><dt>Later spawn</dt><dd>Barriers in the later-spawn extension</dd></div><div><dt>Seed count</dt><dd>Robustness check with n=5</dd></div></dl>
     </section>
     <section id="floor">
       <svg viewBox="0 0 200 120" role="img" aria-label="Multiplication tables of two groups, a small and a larger one."><path class="s1" d="M21 38h9v9h-9zM48 38h9v9h-9zM12 47h9v9h-9zM30 47h9v9h-9zM39 56h9v9h-9zM57 56h9v9h-9zM39 65h9v9h-9zM57 65h9v9h-9zM12 74h9v9h-9zM30 74h9v9h-9zM21 83h9v9h-9zM48 83h9v9h-9z"/><path class="c1" d="M30 38h9v9h-9zM57 38h9v9h-9zM39 47h9v9h-9zM48 47h9v9h-9zM12 56h9v9h-9zM48 56h9v9h-9zM21 65h9v9h-9zM30 65h9v9h-9zM21 74h9v9h-9zM57 74h9v9h-9zM12 83h9v9h-9zM39 83h9v9h-9z"/><path class="s1" d="M92.33 8h4.33v4.33h-4.33zM109.7 8h4.33v4.33h-4.33zM127 8h4.33v4.33h-4.33zM144.3 8h4.33v4.33h-4.33zM161.7 8h4.33v4.33h-4.33zM179 8h4.33v4.33h-4.33zM88 12.33h4.33v4.33h-4.33zM101 12.33h4.33v4.33h-4.33zM135.7 12.33h4.33v4.33h-4.33zM153 12.33h4.33v4.33h-4.33zM170.3 12.33h4.33v4.33h-4.33zM187.7 12.33h4.33v4.33h-4.33zM101 16.67h4.33v4.33h-4.33zM105.3 16.67h4.33v4.33h-4.33zM118.3 16.67h4.33v4.33h-4.33zM135.7 16.67h4.33v4.33h-4.33zM153 16.67h4.33v4.33h-4.33zM187.7 16.67h4.33v4.33h-4.33zM96.67 21h4.33v4.33h-4.33zM109.7 21h4.33v4.33h-4.33zM114 21h4.33v4.33h-4.33zM127 21h4.33v4.33h-4.33zM161.7 21h4.33v4.33h-4.33zM179 21h4.33v4.33h-4.33zM92.33 25.33h4.33v4.33h-4.33zM96.67 25.33h4.33v4.33h-4.33zM127 25.33h4.33v4.33h-4.33zM161.7 25.33h4.33v4.33h-4.33zM166 25.33h4.33v4.33h-4.33zM179 25.33h4.33v4.33h-4.33zM88 29.67h4.33v4.33h-4.33zM105.3 29.67h4.33v4.33h-4.33zM135.7 29.67h4.33v4.33h-4.33zM140 29.67h4.33v4.33h-4.33zM153 29.67h4.33v4.33h-4.33zM187.7 29.67h4.33v4.33h-4.33zM101 34h4.33v4.33h-4.33zM118.3 34h4.33v4.33h-4.33zM135.7 34h4.33v4.33h-4.33zM153 34h4.33v4.33h-4.33zM157.3 34h4.33v4.33h-4.33zM170.3 34h4.33v4.33h-4.33zM109.7 38.33h4.33v4.33h-4.33zM114 38.33h4.33v4.33h-4.33zM127 38.33h4.33v4.33h-4.33zM144.3 38.33h4.33v4.33h-4.33zM179 38.33h4.33v4.33h-4.33zM183.3 38.33h4.33v4.33h-4.33zM92.33 42.67h4.33v4.33h-4.33zM127 42.67h4.33v4.33h-4.33zM131.3 42.67h4.33v4.33h-4.33zM144.3 42.67h4.33v4.33h-4.33zM161.7 42.67h4.33v4.33h-4.33zM166 42.67h4.33v4.33h-4.33zM88 47h4.33v4.33h-4.33zM122.7 47h4.33v4.33h-4.33zM135.7 47h4.33v4.33h-4.33zM140 47h4.33v4.33h-4.33zM170.3 47h4.33v4.33h-4.33zM187.7 47h4.33v4.33h-4.33zM105.3 51.33h4.33v4.33h-4.33zM118.3 51.33h4.33v4.33h-4.33zM140 51.33h4.33v4.33h-4.33zM153 51.33h4.33v4.33h-4.33zM174.7 51.33h4.33v4.33h-4.33zM187.7 51.33h4.33v4.33h-4.33zM96.67 55.67h4.33v4.33h-4.33zM114 55.67h4.33v4.33h-4.33zM148.7 55.67h4.33v4.33h-4.33zM161.7 55.67h4.33v4.33h-4.33zM166 55.67h4.33v4.33h-4.33zM179 55.67h4.33v4.33h-4.33zM92.33 60h4.33v4.33h-4.33zM109.7 60h4.33v4.33h-4.33zM127 60h4.33v4.33h-4.33zM131.3 60h4.33v4.33h-4.33zM144.3 60h4.33v4.33h-4.33zM183.3 60h4.33v4.33h-4.33zM88 64.33h4.33v4.33h-4.33zM101 64.33h4.33v4.33h-4.33zM122.7 64.33h4.33v4.33h-4.33zM135.7 64.33h4.33v4.33h-4.33zM157.3 64.33h4.33v4.33h-4.33zM170.3 64.33h4.33v4.33h-4.33zM101 68.67h4.33v4.33h-4.33zM105.3 68.67h4.33v4.33h-4.33zM118.3 68.67h4.33v4.33h-4.33zM153 68.67h4.33v4.33h-4.33zM157.3 68.67h4.33v4.33h-4.33zM174.7 68.67h4.33v4.33h-4.33zM96.67 73h4.33v4.33h-4.33zM109.7 73h4.33v4.33h-4.33zM114 73h4.33v4.33h-4.33zM148.7 73h4.33v4.33h-4.33zM179 73h4.33v4.33h-4.33zM183.3 73h4.33v4.33h-4.33zM92.33 77.33h4.33v4.33h-4.33zM96.67 77.33h4.33v4.33h-4.33zM131.3 77.33h4.33v4.33h-4.33zM148.7 77.33h4.33v4.33h-4.33zM161.7 77.33h4.33v4.33h-4.33zM166 77.33h4.33v4.33h-4.33zM88 81.67h4.33v4.33h-4.33zM105.3 81.67h4.33v4.33h-4.33zM122.7 81.67h4.33v4.33h-4.33zM140 81.67h4.33v4.33h-4.33zM174.7 81.67h4.33v4.33h-4.33zM187.7 81.67h4.33v4.33h-4.33zM101 86h4.33v4.33h-4.33zM118.3 86h4.33v4.33h-4.33zM122.7 86h4.33v4.33h-4.33zM157.3 86h4.33v4.33h-4.33zM170.3 86h4.33v4.33h-4.33zM174.7 86h4.33v4.33h-4.33zM109.7 90.33h4.33v4.33h-4.33zM114 90.33h4.33v4.33h-4.33zM131.3 90.33h4.33v4.33h-4.33zM144.3 90.33h4.33v4.33h-4.33zM148.7 90.33h4.33v4.33h-4.33zM183.3 90.33h4.33v4.33h-4.33zM92.33 94.67h4.33v4.33h-4.33zM131.3 94.67h4.33v4.33h-4.33zM144.3 94.67h4.33v4.33h-4.33zM148.7 94.67h4.33v4.33h-4.33zM166 94.67h4.33v4.33h-4.33zM183.3 94.67h4.33v4.33h-4.33zM88 99h4.33v4.33h-4.33zM122.7 99h4.33v4.33h-4.33zM140 99h4.33v4.33h-4.33zM157.3 99h4.33v4.33h-4.33zM170.3 99h4.33v4.33h-4.33zM174.7 99h4.33v4.33h-4.33zM105.3 103.3h4.33v4.33h-4.33zM118.3 103.3h4.33v4.33h-4.33zM122.7 103.3h4.33v4.33h-4.33zM140 103.3h4.33v4.33h-4.33zM157.3 103.3h4.33v4.33h-4.33zM174.7 103.3h4.33v4.33h-4.33zM96.67 107.7h4.33v4.33h-4.33zM114 107.7h4.33v4.33h-4.33zM131.3 107.7h4.33v4.33h-4.33zM148.7 107.7h4.33v4.33h-4.33zM166 107.7h4.33v4.33h-4.33zM183.3 107.7h4.33v4.33h-4.33z"/><path class="c1" d="M96.67 8h4.33v4.33h-4.33zM114 8h4.33v4.33h-4.33zM131.3 8h4.33v4.33h-4.33zM148.7 8h4.33v4.33h-4.33zM166 8h4.33v4.33h-4.33zM183.3 8h4.33v4.33h-4.33zM105.3 12.33h4.33v4.33h-4.33zM118.3 12.33h4.33v4.33h-4.33zM122.7 12.33h4.33v4.33h-4.33zM140 12.33h4.33v4.33h-4.33zM157.3 12.33h4.33v4.33h-4.33zM174.7 12.33h4.33v4.33h-4.33zM88 16.67h4.33v4.33h-4.33zM122.7 16.67h4.33v4.33h-4.33zM140 16.67h4.33v4.33h-4.33zM157.3 16.67h4.33v4.33h-4.33zM170.3 16.67h4.33v4.33h-4.33zM174.7 16.67h4.33v4.33h-4.33zM92.33 21h4.33v4.33h-4.33zM131.3 21h4.33v4.33h-4.33zM144.3 21h4.33v4.33h-4.33zM148.7 21h4.33v4.33h-4.33zM166 21h4.33v4.33h-4.33zM183.3 21h4.33v4.33h-4.33zM109.7 25.33h4.33v4.33h-4.33zM114 25.33h4.33v4.33h-4.33zM131.3 25.33h4.33v4.33h-4.33zM144.3 25.33h4.33v4.33h-4.33zM148.7 25.33h4.33v4.33h-4.33zM183.3 25.33h4.33v4.33h-4.33zM101 29.67h4.33v4.33h-4.33zM118.3 29.67h4.33v4.33h-4.33zM122.7 29.67h4.33v4.33h-4.33zM157.3 29.67h4.33v4.33h-4.33zM170.3 29.67h4.33v4.33h-4.33zM174.7 29.67h4.33v4.33h-4.33zM88 34h4.33v4.33h-4.33zM105.3 34h4.33v4.33h-4.33zM122.7 34h4.33v4.33h-4.33zM140 34h4.33v4.33h-4.33zM174.7 34h4.33v4.33h-4.33zM187.7 34h4.33v4.33h-4.33zM92.33 38.33h4.33v4.33h-4.33zM96.67 38.33h4.33v4.33h-4.33zM131.3 38.33h4.33v4.33h-4.33zM148.7 38.33h4.33v4.33h-4.33zM161.7 38.33h4.33v4.33h-4.33zM166 38.33h4.33v4.33h-4.33zM96.67 42.67h4.33v4.33h-4.33zM109.7 42.67h4.33v4.33h-4.33zM114 42.67h4.33v4.33h-4.33zM148.7 42.67h4.33v4.33h-4.33zM179 42.67h4.33v4.33h-4.33zM183.3 42.67h4.33v4.33h-4.33zM101 47h4.33v4.33h-4.33zM105.3 47h4.33v4.33h-4.33zM118.3 47h4.33v4.33h-4.33zM153 47h4.33v4.33h-4.33zM157.3 47h4.33v4.33h-4.33zM174.7 47h4.33v4.33h-4.33zM88 51.33h4.33v4.33h-4.33zM101 51.33h4.33v4.33h-4.33zM122.7 51.33h4.33v4.33h-4.33zM135.7 51.33h4.33v4.33h-4.33zM157.3 51.33h4.33v4.33h-4.33zM170.3 51.33h4.33v4.33h-4.33zM92.33 55.67h4.33v4.33h-4.33zM109.7 55.67h4.33v4.33h-4.33zM127 55.67h4.33v4.33h-4.33zM131.3 55.67h4.33v4.33h-4.33zM144.3 55.67h4.33v4.33h-4.33zM183.3 55.67h4.33v4.33h-4.33zM96.67 60h4.33v4.33h-4.33zM114 60h4.33v4.33h-4.33zM148.7 60h4.33v4.33h-4.33zM161.7 60h4.33v4.33h-4.33zM166 60h4.33v4.33h-4.33zM179 60h4.33v4.33h-4.33zM105.3 64.33h4.33v4.33h-4.33zM118.3 64.33h4.33v4.33h-4.33zM140 64.33h4.33v4.33h-4.33zM153 64.33h4.33v4.33h-4.33zM174.7 64.33h4.33v4.33h-4.33zM187.7 64.33h4.33v4.33h-4.33zM88 68.67h4.33v4.33h-4.33zM122.7 68.67h4.33v4.33h-4.33zM135.7 68.67h4.33v4.33h-4.33zM140 68.67h4.33v4.33h-4.33zM170.3 68.67h4.33v4.33h-4.33zM187.7 68.67h4.33v4.33h-4.33zM92.33 73h4.33v4.33h-4.33zM127 73h4.33v4.33h-4.33zM131.3 73h4.33v4.33h-4.33zM144.3 73h4.33v4.33h-4.33zM161.7 73h4.33v4.33h-4.33zM166 73h4.33v4.33h-4.33zM109.7 77.33h4.33v4.33h-4.33zM114 77.33h4.33v4.33h-4.33zM127 77.33h4.33v4.33h-4.33zM144.3 77.33h4.33v4.33h-4.33zM179 77.33h4.33v4.33h-4.33zM183.3 77.33h4.33v4.33h-4.33zM101 81.67h4.33v4.33h-4.33zM118.3 81.67h4.33v4.33h-4.33zM135.7 81.67h4.33v4.33h-4.33zM153 81.67h4.33v4.33h-4.33zM157.3 81.67h4.33v4.33h-4.33zM170.3 81.67h4.33v4.33h-4.33zM88 86h4.33v4.33h-4.33zM105.3 86h4.33v4.33h-4.33zM135.7 86h4.33v4.33h-4.33zM140 86h4.33v4.33h-4.33zM153 86h4.33v4.33h-4.33zM187.7 86h4.33v4.33h-4.33zM92.33 90.33h4.33v4.33h-4.33zM96.67 90.33h4.33v4.33h-4.33zM127 90.33h4.33v4.33h-4.33zM161.7 90.33h4.33v4.33h-4.33zM166 90.33h4.33v4.33h-4.33zM179 90.33h4.33v4.33h-4.33zM96.67 94.67h4.33v4.33h-4.33zM109.7 94.67h4.33v4.33h-4.33zM114 94.67h4.33v4.33h-4.33zM127 94.67h4.33v4.33h-4.33zM161.7 94.67h4.33v4.33h-4.33zM179 94.67h4.33v4.33h-4.33zM101 99h4.33v4.33h-4.33zM105.3 99h4.33v4.33h-4.33zM118.3 99h4.33v4.33h-4.33zM135.7 99h4.33v4.33h-4.33zM153 99h4.33v4.33h-4.33zM187.7 99h4.33v4.33h-4.33zM88 103.3h4.33v4.33h-4.33zM101 103.3h4.33v4.33h-4.33zM135.7 103.3h4.33v4.33h-4.33zM153 103.3h4.33v4.33h-4.33zM170.3 103.3h4.33v4.33h-4.33zM187.7 103.3h4.33v4.33h-4.33zM92.33 107.7h4.33v4.33h-4.33zM109.7 107.7h4.33v4.33h-4.33zM127 107.7h4.33v4.33h-4.33zM144.3 107.7h4.33v4.33h-4.33zM161.7 107.7h4.33v4.33h-4.33zM179 107.7h4.33v4.33h-4.33z"/><path class="s2" d="M101 8h4.33v4.33h-4.33zM118.3 8h4.33v4.33h-4.33zM135.7 8h4.33v4.33h-4.33zM153 8h4.33v4.33h-4.33zM170.3 8h4.33v4.33h-4.33zM187.7 8h4.33v4.33h-4.33zM109.7 12.33h4.33v4.33h-4.33zM114 12.33h4.33v4.33h-4.33zM127 12.33h4.33v4.33h-4.33zM144.3 12.33h4.33v4.33h-4.33zM161.7 12.33h4.33v4.33h-4.33zM179 12.33h4.33v4.33h-4.33zM92.33 16.67h4.33v4.33h-4.33zM127 16.67h4.33v4.33h-4.33zM144.3 16.67h4.33v4.33h-4.33zM161.7 16.67h4.33v4.33h-4.33zM166 16.67h4.33v4.33h-4.33zM179 16.67h4.33v4.33h-4.33zM88 21h4.33v4.33h-4.33zM135.7 21h4.33v4.33h-4.33zM140 21h4.33v4.33h-4.33zM153 21h4.33v4.33h-4.33zM170.3 21h4.33v4.33h-4.33zM187.7 21h4.33v4.33h-4.33zM105.3 25.33h4.33v4.33h-4.33zM118.3 25.33h4.33v4.33h-4.33zM135.7 25.33h4.33v4.33h-4.33zM140 25.33h4.33v4.33h-4.33zM153 25.33h4.33v4.33h-4.33zM187.7 25.33h4.33v4.33h-4.33zM96.67 29.67h4.33v4.33h-4.33zM114 29.67h4.33v4.33h-4.33zM127 29.67h4.33v4.33h-4.33zM161.7 29.67h4.33v4.33h-4.33zM166 29.67h4.33v4.33h-4.33zM179 29.67h4.33v4.33h-4.33zM92.33 34h4.33v4.33h-4.33zM109.7 34h4.33v4.33h-4.33zM127 34h4.33v4.33h-4.33zM144.3 34h4.33v4.33h-4.33zM179 34h4.33v4.33h-4.33zM183.3 34h4.33v4.33h-4.33zM88 38.33h4.33v4.33h-4.33zM101 38.33h4.33v4.33h-4.33zM135.7 38.33h4.33v4.33h-4.33zM153 38.33h4.33v4.33h-4.33zM157.3 38.33h4.33v4.33h-4.33zM170.3 38.33h4.33v4.33h-4.33zM101 42.67h4.33v4.33h-4.33zM105.3 42.67h4.33v4.33h-4.33zM118.3 42.67h4.33v4.33h-4.33zM153 42.67h4.33v4.33h-4.33zM174.7 42.67h4.33v4.33h-4.33zM187.7 42.67h4.33v4.33h-4.33zM96.67 47h4.33v4.33h-4.33zM109.7 47h4.33v4.33h-4.33zM114 47h4.33v4.33h-4.33zM148.7 47h4.33v4.33h-4.33zM161.7 47h4.33v4.33h-4.33zM179 47h4.33v4.33h-4.33zM92.33 51.33h4.33v4.33h-4.33zM96.67 51.33h4.33v4.33h-4.33zM127 51.33h4.33v4.33h-4.33zM131.3 51.33h4.33v4.33h-4.33zM161.7 51.33h4.33v4.33h-4.33zM166 51.33h4.33v4.33h-4.33zM88 55.67h4.33v4.33h-4.33zM105.3 55.67h4.33v4.33h-4.33zM122.7 55.67h4.33v4.33h-4.33zM135.7 55.67h4.33v4.33h-4.33zM140 55.67h4.33v4.33h-4.33zM187.7 55.67h4.33v4.33h-4.33zM101 60h4.33v4.33h-4.33zM118.3 60h4.33v4.33h-4.33zM153 60h4.33v4.33h-4.33zM157.3 60h4.33v4.33h-4.33zM170.3 60h4.33v4.33h-4.33zM174.7 60h4.33v4.33h-4.33zM109.7 64.33h4.33v4.33h-4.33zM114 64.33h4.33v4.33h-4.33zM144.3 64.33h4.33v4.33h-4.33zM148.7 64.33h4.33v4.33h-4.33zM179 64.33h4.33v4.33h-4.33zM183.3 64.33h4.33v4.33h-4.33zM92.33 68.67h4.33v4.33h-4.33zM127 68.67h4.33v4.33h-4.33zM131.3 68.67h4.33v4.33h-4.33zM144.3 68.67h4.33v4.33h-4.33zM166 68.67h4.33v4.33h-4.33zM183.3 68.67h4.33v4.33h-4.33zM88 73h4.33v4.33h-4.33zM122.7 73h4.33v4.33h-4.33zM135.7 73h4.33v4.33h-4.33zM140 73h4.33v4.33h-4.33zM157.3 73h4.33v4.33h-4.33zM170.3 73h4.33v4.33h-4.33zM105.3 77.33h4.33v4.33h-4.33zM118.3 77.33h4.33v4.33h-4.33zM122.7 77.33h4.33v4.33h-4.33zM140 77.33h4.33v4.33h-4.33zM174.7 77.33h4.33v4.33h-4.33zM187.7 77.33h4.33v4.33h-4.33zM96.67 81.67h4.33v4.33h-4.33zM114 81.67h4.33v4.33h-4.33zM131.3 81.67h4.33v4.33h-4.33zM148.7 81.67h4.33v4.33h-4.33zM161.7 81.67h4.33v4.33h-4.33zM166 81.67h4.33v4.33h-4.33zM92.33 86h4.33v4.33h-4.33zM109.7 86h4.33v4.33h-4.33zM131.3 86h4.33v4.33h-4.33zM144.3 86h4.33v4.33h-4.33zM148.7 86h4.33v4.33h-4.33zM183.3 86h4.33v4.33h-4.33zM88 90.33h4.33v4.33h-4.33zM101 90.33h4.33v4.33h-4.33zM122.7 90.33h4.33v4.33h-4.33zM157.3 90.33h4.33v4.33h-4.33zM170.3 90.33h4.33v4.33h-4.33zM174.7 90.33h4.33v4.33h-4.33zM101 94.67h4.33v4.33h-4.33zM105.3 94.67h4.33v4.33h-4.33zM118.3 94.67h4.33v4.33h-4.33zM122.7 94.67h4.33v4.33h-4.33zM157.3 94.67h4.33v4.33h-4.33zM174.7 94.67h4.33v4.33h-4.33zM96.67 99h4.33v4.33h-4.33zM109.7 99h4.33v4.33h-4.33zM114 99h4.33v4.33h-4.33zM131.3 99h4.33v4.33h-4.33zM148.7 99h4.33v4.33h-4.33zM183.3 99h4.33v4.33h-4.33zM92.33 103.3h4.33v4.33h-4.33zM96.67 103.3h4.33v4.33h-4.33zM131.3 103.3h4.33v4.33h-4.33zM148.7 103.3h4.33v4.33h-4.33zM166 103.3h4.33v4.33h-4.33zM183.3 103.3h4.33v4.33h-4.33zM88 107.7h4.33v4.33h-4.33zM105.3 107.7h4.33v4.33h-4.33zM122.7 107.7h4.33v4.33h-4.33zM140 107.7h4.33v4.33h-4.33zM157.3 107.7h4.33v4.33h-4.33zM174.7 107.7h4.33v4.33h-4.33z"/><rect class="l" x="12" y="38" width="54" height="54"/><rect class="l" x="88" y="8" width="104" height="104"/></svg>
-      <div><h3>Trainability floor</h3><p>Networks learn the multiplication tables of groups, on a ladder from simple to complex.</p></div>
-      <dl><div><dt>Group ladder</dt><dd>Which optimizer families grok across the group ladder?</dd></div><div><dt>Accuracy</dt><dd>What is the per-seed accuracy distribution?</dd></div><div><dt>Time to grok</dt><dd>How does time-to-grok vary by rung?</dd></div><div><dt>Without decay</dt><dd>Does removing decay change the family floor?</dd></div></dl>
+      <div><h3>Trainability floor</h3><p>Learning of the multiplication tables of groups, from simple to complex.</p></div>
+      <dl><div><dt>Group ladder</dt><dd>Grokking by optimizer family across the group ladder</dd></div><div><dt>Accuracy</dt><dd>Distribution of the accuracy by seed</dd></div><div><dt>Time to grok</dt><dd>Time to grokking by rung</dd></div><div><dt>Without decay</dt><dd>Family floor without weight decay</dd></div></dl>
     </section>
     <section id="sink">
       <svg viewBox="0 0 200 120" role="img" aria-label="A table of attention; one column is filled."><rect class="cf" x="48" y="8" width="11.4" height="11.4"/><rect class="cf" x="48" y="21" width="11.4" height="11.4"/><rect class="s1" x="61" y="21" width="11.4" height="11.4"/><rect class="cf" x="48" y="34" width="11.4" height="11.4"/><rect class="s0" x="61" y="34" width="11.4" height="11.4"/><rect class="s0" x="74" y="34" width="11.4" height="11.4"/><rect class="cf" x="48" y="47" width="11.4" height="11.4"/><rect class="s1" x="61" y="47" width="11.4" height="11.4"/><rect class="s0" x="74" y="47" width="11.4" height="11.4"/><rect class="s0" x="87" y="47" width="11.4" height="11.4"/><rect class="cf" x="48" y="60" width="11.4" height="11.4"/><rect class="s0" x="61" y="60" width="11.4" height="11.4"/><rect class="s1" x="74" y="60" width="11.4" height="11.4"/><rect class="s0" x="87" y="60" width="11.4" height="11.4"/><rect class="s0" x="100" y="60" width="11.4" height="11.4"/><rect class="cf" x="48" y="73" width="11.4" height="11.4"/><rect class="s0" x="61" y="73" width="11.4" height="11.4"/><rect class="s0" x="74" y="73" width="11.4" height="11.4"/><rect class="s0" x="87" y="73" width="11.4" height="11.4"/><rect class="s1" x="100" y="73" width="11.4" height="11.4"/><rect class="s0" x="113" y="73" width="11.4" height="11.4"/><rect class="cf" x="48" y="86" width="11.4" height="11.4"/><rect class="s0" x="61" y="86" width="11.4" height="11.4"/><rect class="s1" x="74" y="86" width="11.4" height="11.4"/><rect class="s0" x="87" y="86" width="11.4" height="11.4"/><rect class="s0" x="100" y="86" width="11.4" height="11.4"/><rect class="s1" x="113" y="86" width="11.4" height="11.4"/><rect class="s0" x="126" y="86" width="11.4" height="11.4"/><rect class="cf" x="48" y="99" width="11.4" height="11.4"/><rect class="s0" x="61" y="99" width="11.4" height="11.4"/><rect class="s0" x="74" y="99" width="11.4" height="11.4"/><rect class="s1" x="87" y="99" width="11.4" height="11.4"/><rect class="s0" x="100" y="99" width="11.4" height="11.4"/><rect class="s0" x="113" y="99" width="11.4" height="11.4"/><rect class="s0" x="126" y="99" width="11.4" height="11.4"/><rect class="s1" x="139" y="99" width="11.4" height="11.4"/></svg>
-      <div><h3>Activation sink</h3><p>A few activations can grow far beyond the rest and draw the attention to one token.</p></div>
-      <dl><div><dt>Trajectories</dt><dd>What sink trajectories occur across optimizers?</dd></div><div><dt>Per seed</dt><dd>How variable is sink onset across seeds?</dd></div><div><dt>Learning rate</dt><dd>Does learning rate alter the sink ordering?</dd></div><div><dt>Depth</dt><dd>Where in depth does the activation concentrate?</dd></div></dl>
+      <div><h3>Activation sink</h3><p>A few activations that grow far beyond the rest and concentrate the attention on one token.</p></div>
+      <dl><div><dt>Trajectories</dt><dd>Sink trajectories by optimizer</dd></div><div><dt>Per seed</dt><dd>Sink onset by seed</dd></div><div><dt>Learning rate</dt><dd>Sink ordering by learning rate</dd></div><div><dt>Depth</dt><dd>Concentration of the activation by depth</dd></div></dl>
     </section>
     <section id="plasticity">
       <svg viewBox="0 0 200 120" role="img" aria-label="Three tasks in a row; the first is tested again at the end."><path class="l" d="M10 84H190"/><rect class="s1" x="14" y="50" width="46" height="34"/><rect class="s2" x="68" y="50" width="46" height="34"/><rect class="s0" x="122" y="50" width="46" height="34"/><text x="37" y="104">task 1</text><text x="91" y="104">task 2</text><text x="145" y="104">task 3</text><path class="c" d="M180 80C184 8 60 4 38 42m0-12v13l12-4"/></svg>
-      <div><h3>Plasticity</h3><p>Tasks learned one after another: how much of the earlier ones is kept?</p></div>
-      <dl><div><dt>Two retentions</dt><dd>How do weight and feature retention dissociate?</dd></div><div><dt>Gap</dt><dd>How large is the retention gap by optimizer?</dd></div><div><dt>Support</dt><dd>How much task support underlies each estimate?</dd></div><div><dt>Permuted MNIST</dt><dd>Does the synthetic ordering transfer to permuted MNIST?</dd></div></dl>
+      <div><h3>Plasticity</h3><p>Retention of earlier tasks when tasks are learned one after another.</p></div>
+      <dl><div><dt>Two retentions</dt><dd>Weight retention and feature retention</dd></div><div><dt>Gap</dt><dd>Retention gap by optimizer</dd></div><div><dt>Support</dt><dd>Task support of each estimate</dd></div><div><dt>Permuted MNIST</dt><dd>Ordering on permuted MNIST</dd></div></dl>
     </section>
     <section id="synthesis">
       <svg viewBox="0 0 200 120" role="img" aria-label="Four of the drawings above, side by side."><path class="g" d="M14 18H90"/><path class="c" d="M14 50C32 48 34 22 50 18H90"/><circle class="g" cx="148" cy="30" r="21"/><circle class="l d" cx="148" cy="30" r="8"/><path class="l" d="M14 74C20 106 28 108 34 108S46 82 52 82 64 108 70 108 84 106 90 74"/><rect class="cf" x="128" y="70" width="8.4" height="8.4"/><rect class="cf" x="128" y="80" width="8.4" height="8.4"/><rect class="s0" x="138" y="80" width="8.4" height="8.4"/><rect class="cf" x="128" y="90" width="8.4" height="8.4"/><rect class="s0" x="138" y="90" width="8.4" height="8.4"/><rect class="s0" x="148" y="90" width="8.4" height="8.4"/><rect class="cf" x="128" y="100" width="8.4" height="8.4"/><rect class="s0" x="138" y="100" width="8.4" height="8.4"/><rect class="s0" x="148" y="100" width="8.4" height="8.4"/><rect class="s0" x="158" y="100" width="8.4" height="8.4"/></svg>
-      <div><h3>All together</h3><p>What the parts say together, and how far that reaches. <span class="n">8 seeds.</span></p></div>
-      <dl><div><dt>Growth</dt><dd>What norm-growth signature distinguishes Muon?</dd></div><div><dt>Cap</dt><dd>Does causal norm capping change grok speed?</dd></div><div><dt>Basins</dt><dd>How does basin lock differ by optimizer?</dd></div><div><dt>Limits</dt><dd>Do sink and plasticity diagnostics bound the synthesis?</dd></div></dl>
+      <div><h3>Summary</h3><p>Main measurements of the experiments side by side. <span class="n">8 seeds.</span></p></div>
+      <dl><div><dt>Growth</dt><dd>Norm-growth signature of Muon</dd></div><div><dt>Cap</dt><dd>Norm cap and grokking speed</dd></div><div><dt>Basins</dt><dd>Basin lock by optimizer</dd></div><div><dt>Diagnostics</dt><dd>Sink and plasticity diagnostics</dd></div></dl>
     </section>
   </div>
 </section>
 
 <section class="again" id="again" aria-labelledby="h-again">
   <div>
-    <h2 id="h-again">Run it again</h2>
-    <p>The repository holds the training runners, the analysis scripts and the log of every run. The first Python command checks your installation on the CPU; the second reads the committed logs.</p>
+    <h2 id="h-again">Reproduction</h2>
+    <p>The repository contains the training runners, the analysis scripts and the log of every run. The first Python command tests the installation on a CPU; the second analyses the stored logs.</p>
     <dl class="facts">
       <div><dt>Code</dt><dd><a href="https://github.com/PeterPonyu/muon-norm-cap-grokking">github.com/PeterPonyu/muon-norm-cap-grokking</a></dd></div>
       <div><dt>Archive</dt><dd><a href="https://doi.org/10.5281/zenodo.21020291">10.5281/zenodo.21020291</a></dd></div>

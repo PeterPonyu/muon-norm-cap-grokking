@@ -60,7 +60,7 @@
     s.append(S('path', { class: 'grid', d: g }), S('path', { class: 'f0', d: freeOthers.map(line).join('') }), S('path', { class: 'capl', d: `M${L} ${sy(st.k)}H${W - Rr}` }), S('path', { class: 'now', d: `M${sx(st.t)} ${T - 6}V${B}` }), S('path', { class: 'free', d: line(free), style: 'stroke-width:3' }), S('path', { class: 'capd', d: line(capped), style: 'stroke-width:3.4' }), S('circle', { class: 'tipf', cx: sx(st.t), cy: sy(a), r: 5.5 }), S('circle', { class: 'tipc', cx: sx(st.t), cy: sy(b), r: 5.5 }));
     const t = (x, y, v, c, an) => S('text', { class: 'lab p ' + c, x, y, 'text-anchor': an }, v);
     if (small) s.append(t(L + 6, sy(7) + 5, `without a cap ${f1(a)}`, '', 'start'), t(sx(N) - 4, sy(st.k) + (st.k > 1.6 ? 21 : -10), `with the cap ${f1(b)}`, 'cop', 'end')); else s.append(t(sx(N) + 12, sy(end) + 5, `no cap ${f1(a)}`, '', 'start'), t(sx(N) + 12, sy(st.k) + 5, `cap ${f1(b)}`, 'cop', 'start'));
-    el.replaceChildren(s); el.setAttribute('aria-label', `Length of the weights in units of the start. At step ${st.t}: ${f1(a)} without a cap, ${f1(b)} with a cap of ${f1(st.k)}.`);
+    el.replaceChildren(s); el.setAttribute('aria-label', `Norm of the weights relative to the start. At step ${st.t}: ${f1(a)} without a cap, ${f1(b)} with a cap of ${f1(st.k)}.`);
   }
   /* ---- the points and the line between them ---- */
   function points() {

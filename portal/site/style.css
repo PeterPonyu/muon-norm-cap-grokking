@@ -17,7 +17,7 @@ html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--page)
 body{margin:0;background:var(--page);color:var(--ink);font:400 18px/1.5 "Chivo","Helvetica Neue",Arial,sans-serif}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 h1,h2,h3,p,figure,dl,dd{margin:0} p{text-wrap:pretty}
-h1{font-size:clamp(36px,3.5vw,50px);font-weight:300;line-height:1.08;letter-spacing:-.022em;text-wrap:balance}
+h1{font-size:clamp(36px,3.5vw,50px);font-weight:300;line-height:1.08;letter-spacing:-.022em;text-wrap:balance} .nb{white-space:nowrap}
 h2{font-size:clamp(30px,2.7vw,38px);font-weight:300;line-height:1.12;letter-spacing:-.018em}
 h3{font-size:21px;font-weight:600;line-height:1.25;letter-spacing:-.005em}
 i{font-family:"Letters","STIX Two Text","Times New Roman",serif;font-size:1.1em;line-height:0}
@@ -68,7 +68,7 @@ sub,sup{line-height:0;font-size:.68em} figcaption{font-size:16px;color:var(--sof
 .parts{margin-top:26px;border-top:2px solid var(--ink)}
 .parts section{display:grid;grid-template-columns:200px minmax(220px,330px) minmax(0,1fr);gap:16px 40px;padding:18px 0;border-bottom:1px solid var(--hair);align-items:center} .parts section>svg{width:200px;height:120px} .parts section>svg text{font-size:15px;text-anchor:middle}
 .parts p{margin-top:6px;line-height:1.42} .parts dl div{display:grid;grid-template-columns:166px minmax(0,1fr);gap:16px;padding:3px 0;line-height:1.42} .parts dt{font-weight:600} .parts section:target h3{color:var(--copper)}
-.again{display:grid;grid-template-columns:minmax(300px,580px) minmax(0,1fr);gap:20px 56px;align-items:start} .again p{margin-top:12px} .again pre{margin:8px 0 0;background:var(--plate);padding:20px 22px;overflow-x:auto;font:15.5px/1.7 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
+.again{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,690px);gap:20px 56px;align-items:start} .again p{margin-top:12px} .again pre{margin:8px 0 0;background:var(--plate);padding:20px 22px;overflow-x:auto;font:15.5px/1.7 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
 .facts{margin-top:14px} .facts div{display:flex;gap:16px;padding:4px 0} .facts dt{font-weight:600;min-width:72px} .facts dd{min-width:0;overflow-wrap:anywhere}
 .foot{margin-top:56px;border-top:2px solid var(--ink);padding:10px 0 34px;font-size:17px} .foot p{display:flex;flex-wrap:wrap;gap:0 28px} .foot a{display:inline-flex;align-items:center;min-height:44px}
 .lost{padding:20px 0 80px;max-width:780px} .lost p{margin-top:12px}

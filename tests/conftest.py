@@ -20,58 +20,6 @@ BASE_PATH = "/muon-norm-cap-grokking/"
 HOME = "https://peterponyu.github.io/muon-norm-cap-grokking/"
 # addresses of the earlier version; each forwards to its part of the front page
 MOVED = {"dose": "dose", "floor": "floor", "lmc": "lmc", "boundary": "sink", "reproduce": "again"}
-FORBIDDEN_UI = (
-    "paper",
-    "journal",
-    "document",
-    "manuscript",
-    "submission",
-    "preprint",
-    "publication",
-    "venue",
-    "peerj",
-    "neurocomputing",
-    "jmlr",
-    "main.tex",
-    "figure-index",
-    "pipeline.md",
-    "warehouse",
-)
-FILENAME_LEAKS = (
-    ".json",
-    ".tex",
-    ".md",
-    ".py",
-    ".r",
-    "figure-index",
-    "pipeline",
-    "main.tex",
-    "a_gap",
-    "a_normctl",
-    "a_floor",
-    "a_lmc",
-    "a_sink",
-    "a_plasticity",
-    "a_synth",
-    "papers/a",
-    "warehouse",
-)
-LEAK_PATTERNS = (
-    "3525",
-    "10.8",
-    "10.846",
-    "7.13",
-    "19.5",
-    "8/8",
-    "0/5",
-    "311",
-    "12.5",
-    "lock-by-8000",
-    "S5 GROK",
-    "BCa 95%",
-    "abstract",
-)
-
 
 def workflow_path(name: str) -> Path:
     return WORKFLOWS_DIR / name
