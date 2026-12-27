@@ -1,0 +1,28 @@
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+__pycache__/
+*.pyc
+.cloud/
+.omicloud/
+.ksync/
+.tmlx/
+.ruff_cache/
+.pytest_cache/
+.DS_Store
+
+# local artifacts
+*.tar.gz
+muon-norm-cap-grokking-v*.tar.gz
+.env
+.env.*
+credentials*
+*.pem
+
+# compiled figure tiers (pointer contract; never commit venue PDFs)
+plotting/figs/tex/
+plotting/figs/vec/
+plotting/figs/**/*.png
+_site/
