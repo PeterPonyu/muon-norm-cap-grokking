@@ -18,7 +18,7 @@ keywords:
   - delayed generalization
   - reproducibility
 license: MIT
-version: 1.4.2
-date-released: '2026-09-09'
+version: 1.4.3
+date-released: '2026-12-27'
 doi: 10.5281/zenodo.21020291
 repository-code: 'https://github.com/PeterPonyu/muon-norm-cap-grokking'
